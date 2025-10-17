@@ -1,11 +1,14 @@
 package org.sopt;
 
 import org.sopt.controller.MemberController;
+import org.sopt.domain.Gender;
 import org.sopt.domain.Member;
 import org.sopt.repository.MemoryMemberRepository;
 import org.sopt.service.MemberService;
 import org.sopt.service.MemberServiceImpl;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -43,6 +46,24 @@ public class Main {
                     System.out.print("등록할 회원 이메일을 입력하세요: ");
                     String email = scanner.nextLine();
 
+                    System.out.print("생년월일을 입력하세요 예시_2000-01-04): ");
+                    LocalDate birthDate;
+                    try {
+                        birthDate = LocalDate.parse(scanner.nextLine());
+                    } catch (DateTimeParseException e) {
+                        System.out.println("❌ 날짜 형식이 올바르지 않습니다. 예시_2000-01-04");
+                        continue;
+                    }
+
+                    System.out.print("성별을 입력하세요 [MALE/FEMALE]: ");
+                    Gender gender;
+                    try {
+                        gender = Gender.valueOf(scanner.nextLine().trim().toUpperCase());
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("❌ 유효하지 않은 성별입니다. MALE/FEMALE/OTHER 중 하나를 입력하세요.");
+                        continue;
+                    }
+
                     Long createdId = memberController.createMember(name, email);
                     if (createdId != null) {
                         System.out.println("✅ 회원 등록 완료 (ID: " + createdId + ")");
@@ -58,7 +79,9 @@ public class Main {
                         if (foundMember.isPresent()) {
                             System.out.println("✅ 조회된 회원: ID=" + foundMember.get().getId()
                                     + ", 이름=" + foundMember.get().getName()
-                                    + ", 이메일=" + foundMember.get().getEmail());
+                                    + ", 이메일=" + foundMember.get().getEmail()
+                                    + ", 생년월일=" + foundMember.get().getBirthDate()
+                                    + ", 성별=" + foundMember.get().getGender());
                         } else {
                             System.out.println("⚠️ 해당 ID의 회원을 찾을 수 없습니다.");
                         }
@@ -76,7 +99,9 @@ public class Main {
                         for (Member member : allMembers) {
                             System.out.println("👤 ID=" + member.getId()
                                     + ", 이름=" + member.getName()
-                                    + ", 이메일=" + member.getEmail());
+                                    + ", 이메일=" + member.getEmail()
+                                    + ", 생년월일=" + member.getBirthDate()
+                                    + ", 성별=" + member.getGender());
                         }
                         System.out.println("--------------------------");
                     }
