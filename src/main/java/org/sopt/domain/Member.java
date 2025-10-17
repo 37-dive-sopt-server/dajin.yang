@@ -10,9 +10,6 @@ public class Member {
     private final LocalDate birthDate;
     private final Gender gender;
 
-    public Member(Long id, String name) {
-        this(id, name, null, null, null);
-    }
 
     public Member(Long id, String name, String email, LocalDate birthDate, Gender gender) {
         this.id = id;
