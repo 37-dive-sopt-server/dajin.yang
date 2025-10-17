@@ -15,10 +15,12 @@ public class MemoryMemberRepository implements MemberRepository {
     public synchronized Member save(Member member) {
         Long id = member.getId() != null ? member.getId() : seq.incrementAndGet();
 
-        if (member.getId() != null) {
-            Member old = store.get(member.getId());
-            if (old != null && old.getEmail() != null) {
-                emailIndex.remove(normalize(old.getEmail()));
+        String newKey = normalize(member.getEmail());
+
+        if (!newKey.isEmpty()) {
+            Long existingId = emailIndex.get(newKey);
+            if (existingId != null && !existingId.equals(id)) {
+                return null;
             }
         }
 
@@ -31,11 +33,13 @@ public class MemoryMemberRepository implements MemberRepository {
         );
 
         store.put(id, toSave);
-        if (toSave.getEmail() != null && !toSave.getEmail().isBlank()) {
-            emailIndex.put(normalize(toSave.getEmail()), id);
+
+        if (!newKey.isEmpty()) {
+            emailIndex.put(newKey, id);
         }
         return toSave;
     }
+
 
     @Override
     public synchronized Optional<Member> findById(Long id) {
