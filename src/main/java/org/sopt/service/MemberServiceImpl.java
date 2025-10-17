@@ -1,8 +1,8 @@
 package org.sopt.service;
 
+import org.sopt.controller.dto.MemberCreateReq;
 import org.sopt.domain.Member;
 import org.sopt.repository.MemberRepository;
-import org.sopt.repository.MemoryMemberRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,12 +17,20 @@ public class MemberServiceImpl implements MemberService {
 
 
     @Override
-    public Long join(String name, String email) {
-        if (email != null && !email.isBlank() && memberRepository.existsByEmail(email)) {
-            return null;
+    public Long join(MemberCreateReq memberCreateReq) {
+        if (memberRepository.existsByEmail(memberCreateReq.email())) {
+            throw new IllegalStateException("❌ 회원 등록 실패(이메일 중복)");
         }
 
-        Member saved = memberRepository.save(new Member(null, name, email, null, null));
+        Member member=new Member(
+                memberCreateReq.name(),
+                memberCreateReq.email(),
+                memberCreateReq.birthDate(),
+                memberCreateReq.gender()
+        );
+
+        Member saved = memberRepository.save(member);
+
         return saved.getId();
     }
 

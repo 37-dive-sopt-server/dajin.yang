@@ -1,6 +1,7 @@
 package org.sopt;
 
 import org.sopt.controller.MemberController;
+import org.sopt.controller.dto.MemberCreateReq;
 import org.sopt.domain.Gender;
 import org.sopt.domain.Member;
 import org.sopt.repository.MemoryMemberRepository;
@@ -60,17 +61,18 @@ public class Main {
                     try {
                         gender = Gender.valueOf(scanner.nextLine().trim().toUpperCase());
                     } catch (IllegalArgumentException e) {
-                        System.out.println("❌ 유효하지 않은 성별입니다. MALE/FEMALE/OTHER 중 하나를 입력하세요.");
+                        System.out.println("❌ 유효하지 않은 성별입니다. MALE/FEMALE 중 하나를 입력하세요.");
                         continue;
                     }
 
-                    Long createdId = memberController.createMember(name, email);
-                    if (createdId != null) {
+                    MemberCreateReq memberCreateReq = new MemberCreateReq(name, email, birthDate, gender);
+
+                    try {
+                        Long createdId= memberController.createMember(memberCreateReq);
                         System.out.println("✅ 회원 등록 완료 (ID: " + createdId + ")");
-                    } else {
-                        System.out.println("❌ 회원 등록 실패(이메일 중복)");
-                    }
-                    break;
+                    } catch (IllegalStateException e) {
+                        System.out.println(e.getMessage());
+                    } break;
                 case "2":
                     System.out.print("조회할 회원 ID를 입력하세요: ");
                     try {

@@ -40,14 +40,13 @@ public class MemoryMemberRepository implements MemberRepository {
         return toSave;
     }
 
-
     @Override
-    public synchronized Optional<Member> findById(Long id) {
+    public Optional<Member> findById(Long id) {
         return Optional.ofNullable(store.get(id));
     }
 
     @Override
-    public synchronized Optional<Member> findByEmail(String email) {
+    public Optional<Member> findByEmail(String email) {
         String emailKey = normalize(email);
         Long id = emailIndex.get(emailKey);
         if (id == null) return Optional.empty();
@@ -55,12 +54,12 @@ public class MemoryMemberRepository implements MemberRepository {
     }
 
     @Override
-    public synchronized boolean existsByEmail(String email) {
+    public boolean existsByEmail(String email) {
         return emailIndex.containsKey(normalize(email));
     }
 
     @Override
-    public synchronized List<Member> findAll() {
+    public List<Member> findAll() {
         return new ArrayList<>(store.values());
     }
 

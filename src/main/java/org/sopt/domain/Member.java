@@ -10,13 +10,16 @@ public class Member {
     private final LocalDate birthDate;
     private final Gender gender;
 
-
     public Member(Long id, String name, String email, LocalDate birthDate, Gender gender) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.birthDate = birthDate;
         this.gender = gender;
+    }
+
+    public Member(String name, String email, LocalDate birthDate, Gender gender) {
+        this(null, name, email, birthDate, gender);
     }
 
     public Long getId() {

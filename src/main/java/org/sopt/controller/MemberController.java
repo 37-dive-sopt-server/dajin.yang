@@ -1,5 +1,6 @@
 package org.sopt.controller;
 
+import org.sopt.controller.dto.MemberCreateReq;
 import org.sopt.domain.Member;
 import org.sopt.service.MemberService;
 
@@ -15,8 +16,8 @@ public class MemberController {
         this.memberService = memberService;
     }
 
-    public Long createMember(String name, String email) {
-        return memberService.join(name, email);
+    public Long createMember(MemberCreateReq memberCreateReq) {
+        return memberService.join(memberCreateReq);
     }
 
     public Optional<Member> findMemberById(Long id) {
