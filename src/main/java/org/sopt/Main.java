@@ -1,5 +1,6 @@
 package org.sopt;
 
+import org.sopt.config.Appconfig;
 import org.sopt.controller.MemberController;
 import org.sopt.controller.dto.MemberCreateReq;
 import org.sopt.domain.Gender;
@@ -17,10 +18,8 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-
-        MemoryMemberRepository memberRepository = new MemoryMemberRepository();
-        MemberService memberService = new MemberServiceImpl(memberRepository);
-        MemberController memberController = new MemberController(memberService);
+        Appconfig appConfig = new Appconfig();
+        MemberController memberController = appConfig.memberController();
 
         Scanner scanner = new Scanner(System.in);
 
