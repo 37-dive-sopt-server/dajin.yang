@@ -3,6 +3,7 @@ package org.sopt;
 import org.sopt.controller.MemberController;
 import org.sopt.domain.Member;
 import org.sopt.repository.MemoryMemberRepository;
+import org.sopt.service.MemberService;
 import org.sopt.service.MemberServiceImpl;
 
 import java.util.List;
@@ -13,8 +14,8 @@ public class Main {
     public static void main(String[] args) {
 
         MemoryMemberRepository memberRepository = new MemoryMemberRepository();
-        MemberServiceImpl memberServiceImpl = new MemberServiceImpl();
-        MemberController memberController = new MemberController();
+        MemberService memberService = new MemberServiceImpl(memberRepository);
+        MemberController memberController = new MemberController(memberService);
 
         Scanner scanner = new Scanner(System.in);
 
@@ -38,11 +39,15 @@ public class Main {
                         System.out.println("⚠️ 이름을 입력해주세요.");
                         continue;
                     }
-                    Long createdId = memberController.createMember(name);
+
+                    System.out.print("등록할 회원 이메일을 입력하세요: ");
+                    String email = scanner.nextLine();
+
+                    Long createdId = memberController.createMember(name, email);
                     if (createdId != null) {
                         System.out.println("✅ 회원 등록 완료 (ID: " + createdId + ")");
                     } else {
-                        System.out.println("❌ 회원 등록 실패");
+                        System.out.println("❌ 회원 등록 실패(이메일 중복)");
                     }
                     break;
                 case "2":
@@ -51,7 +56,9 @@ public class Main {
                         Long id = Long.parseLong(scanner.nextLine());
                         Optional<Member> foundMember = memberController.findMemberById(id);
                         if (foundMember.isPresent()) {
-                            System.out.println("✅ 조회된 회원: ID=" + foundMember.get().getId() + ", 이름=" + foundMember.get().getName());
+                            System.out.println("✅ 조회된 회원: ID=" + foundMember.get().getId()
+                                    + ", 이름=" + foundMember.get().getName()
+                                    + ", 이메일=" + foundMember.get().getEmail());
                         } else {
                             System.out.println("⚠️ 해당 ID의 회원을 찾을 수 없습니다.");
                         }
@@ -67,7 +74,9 @@ public class Main {
                     else {
                         System.out.println("--- 📋 전체 회원 목록 📋 ---");
                         for (Member member : allMembers) {
-                            System.out.println("👤 ID=" + member.getId() + ", 이름=" + member.getName());
+                            System.out.println("👤 ID=" + member.getId()
+                                    + ", 이름=" + member.getName()
+                                    + ", 이메일=" + member.getEmail());
                         }
                         System.out.println("--------------------------");
                     }

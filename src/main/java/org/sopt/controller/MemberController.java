@@ -1,25 +1,30 @@
 package org.sopt.controller;
 
 import org.sopt.domain.Member;
+import org.sopt.service.MemberService;
 import org.sopt.service.MemberServiceImpl;
 
 import java.util.List;
 import java.util.Optional;
 
+
 public class MemberController {
 
-    private MemberServiceImpl memberServiceImpl = new MemberServiceImpl();
+    private final MemberService memberService;
 
-    public Long createMember(String name) {
+    public MemberController(MemberService memberService) {
+        this.memberService = memberService;
+    }
 
-        return memberServiceImpl.join(name);
+    public Long createMember(String name, String email) {
+        return memberService.join(name, email);
     }
 
     public Optional<Member> findMemberById(Long id) {
-        return memberServiceImpl.findOne(id);
+        return memberService.findOne(id);
     }
 
     public List<Member> getAllMembers() {
-        return memberServiceImpl.findAllMembers();
+        return memberService.findAllMembers();
     }
 }
