@@ -2,6 +2,7 @@ package org.sopt.service;
 
 import org.sopt.controller.dto.MemberCreateReq;
 import org.sopt.domain.Member;
+import org.sopt.exception.DuplicateEmailException;
 import org.sopt.repository.MemberRepository;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public Long join(MemberCreateReq memberCreateReq) {
         if (memberRepository.existsByEmail(memberCreateReq.email())) {
-            throw new IllegalStateException("❌ 회원 등록 실패(이메일 중복)");
+            throw new DuplicateEmailException("❌ 회원 등록 실패(이메일 중복)");
         }
 
         Member member=new Member(

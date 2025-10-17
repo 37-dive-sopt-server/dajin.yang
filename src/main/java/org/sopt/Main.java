@@ -4,6 +4,7 @@ import org.sopt.controller.MemberController;
 import org.sopt.controller.dto.MemberCreateReq;
 import org.sopt.domain.Gender;
 import org.sopt.domain.Member;
+import org.sopt.exception.DuplicateEmailException;
 import org.sopt.repository.MemoryMemberRepository;
 import org.sopt.service.MemberService;
 import org.sopt.service.MemberServiceImpl;
@@ -70,7 +71,7 @@ public class Main {
                     try {
                         Long createdId= memberController.createMember(memberCreateReq);
                         System.out.println("✅ 회원 등록 완료 (ID: " + createdId + ")");
-                    } catch (IllegalStateException e) {
+                    } catch (DuplicateEmailException e) {
                         System.out.println(e.getMessage());
                     } break;
                 case "2":
