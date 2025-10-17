@@ -1,6 +1,7 @@
 package org.sopt.repository;
 
 import org.sopt.domain.Member;
+import org.sopt.exception.DuplicateEmailException;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -12,32 +13,33 @@ public class MemoryMemberRepository implements MemberRepository {
     private final AtomicLong seq = new AtomicLong(0);
 
     @Override
-    public synchronized Member save(Member member) {
-        Long id = member.getId() != null ? member.getId() : seq.incrementAndGet();
+    public Member save(Member member) {
+        final String emailKey = normalize(member.getEmail());
 
-        String emailKey = normalize(member.getEmail());
-
-        if (!emailKey.isEmpty()) {
-            Long existingId = emailIndex.get(emailKey);
-            if (existingId != null && !existingId.equals(id)) {
-                return null;
+        synchronized (this) {
+            if (!emailKey.isEmpty()) {
+                Long existing = emailIndex.get(emailKey);
+                if (existing != null && !existing.equals(member.getId())) {
+                    throw new DuplicateEmailException("❌ 회원 등록 실패(이메일 중복)");
+                }
             }
+
+            Long id = (member.getId() != null) ? member.getId() : seq.incrementAndGet();
+
+            Member toSave = new Member(
+                    id,
+                    member.getName(),
+                    member.getEmail(),
+                    member.getBirthDate(),
+                    member.getGender()
+            );
+
+            store.put(id, toSave);
+            if (!emailKey.isEmpty()) {
+                emailIndex.put(emailKey, id);
+            }
+            return toSave;
         }
-
-        Member toSave = new Member(
-                id,
-                member.getName(),
-                member.getEmail(),
-                member.getBirthDate(),
-                member.getGender()
-        );
-
-        store.put(id, toSave);
-
-        if (!emailKey.isEmpty()) {
-            emailIndex.put(emailKey, id);
-        }
-        return toSave;
     }
 
     @Override

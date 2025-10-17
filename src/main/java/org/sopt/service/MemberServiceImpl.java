@@ -19,10 +19,6 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public Long join(MemberCreateReq memberCreateReq) {
-        if (memberRepository.existsByEmail(memberCreateReq.email())) {
-            throw new DuplicateEmailException("❌ 회원 등록 실패(이메일 중복)");
-        }
-
         Member member=new Member(
                 memberCreateReq.name(),
                 memberCreateReq.email(),
